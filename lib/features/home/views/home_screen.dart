@@ -1,0 +1,353 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_text_styles.dart';
+import '../../../data/models/place_model.dart';
+import '../viewmodels/home_viewmodel.dart';
+import '../widgets/search_bar_widget.dart';
+import '../widgets/filter_chips_widget.dart';
+import '../widgets/place_card_widget.dart';
+import '../widgets/shimmer_card_widget.dart';
+import '../widgets/empty_state_widget.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedNavIndex = 0;
+  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
+  List<Place> _renderedPlaces = [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<HomeViewModel>().loadPlaces();
+    });
+  }
+
+  void _syncAnimatedList(List<Place> newPlaces) {
+    final listState = _listKey.currentState;
+    if (listState == null) {
+      _renderedPlaces = List.from(newPlaces);
+      return;
+    }
+
+    // Remove items no longer visible
+    for (int i = _renderedPlaces.length - 1; i >= 0; i--) {
+      if (!newPlaces.any((p) => p.id == _renderedPlaces[i].id)) {
+        final removed = _renderedPlaces.removeAt(i);
+        listState.removeItem(
+          i,
+          (context, animation) => SizeTransition(
+            sizeFactor: animation,
+            child: FadeTransition(
+              opacity: animation,
+              child: PlaceCardWidget(
+                place: removed,
+                onFavoriteTap: () {},
+                onTap: () {},
+              ),
+            ),
+          ),
+          duration: const Duration(milliseconds: 300),
+        );
+      }
+    }
+
+    // Insert new items
+    for (int i = 0; i < newPlaces.length; i++) {
+      if (!_renderedPlaces.any((p) => p.id == newPlaces[i].id)) {
+        _renderedPlaces.insert(i, newPlaces[i]);
+        listState.insertItem(i, duration: const Duration(milliseconds: 350));
+      }
+    }
+
+    // Update existing items (in-place mutation so AnimatedList reflects changes)
+    for (int i = 0; i < _renderedPlaces.length; i++) {
+      final updated = newPlaces.firstWhere(
+        (p) => p.id == _renderedPlaces[i].id,
+        orElse: () => _renderedPlaces[i],
+      );
+      _renderedPlaces[i] = updated;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.lightBg,
+      appBar: _buildAppBar(),
+      body: Consumer<HomeViewModel>(
+        builder: (context, vm, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Search + Filter icon
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                child: HomeSearchBar(
+                  onChanged: vm.onSearchChanged,
+                  onFilterTap: () => _showFilterSheet(context, vm),
+                ),
+              ),
+              // Filter chips
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                child: FilterChipsRow(
+                  activeFilter: vm.activeFilter,
+                  onFilterSelected: vm.setFilter,
+                ),
+              ),
+              // Content area
+              Expanded(child: _buildBody(vm)),
+            ],
+          );
+        },
+      ),
+      bottomNavigationBar: _buildBottomNavBar(),
+      floatingActionButton: _buildFAB(),
+      floatingActionButtonLocation:
+          FloatingActionButtonLocation.centerDocked,
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: AppColors.lightBg,
+      toolbarHeight: 60,
+      leadingWidth: 56,
+      leading: IconButton(
+        icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+        onPressed: () {},
+      ),
+      title: Text('Explore Places', style: AppTextStyles.headlineLarge),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.notifications_none_rounded,
+              color: AppColors.textPrimary, size: 26),
+          onPressed: () {},
+        ),
+        const SizedBox(width: 6),
+      ],
+    );
+  }
+
+  Widget _buildBody(HomeViewModel vm) {
+    switch (vm.viewState) {
+      case ViewState.loading:
+      case ViewState.idle:
+        return const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20),
+          child: PlacesShimmer(),
+        );
+
+      case ViewState.error:
+        return PlacesEmptyState(
+          message: vm.errorMessage,
+          onRetry: vm.refresh,
+        );
+
+      case ViewState.loaded:
+        final places = vm.visiblePlaces;
+
+        if (places.isEmpty) {
+          return PlacesEmptyState(
+            message: vm.searchQuery.isNotEmpty
+                ? 'No places found for "${vm.searchQuery}"'
+                : vm.activeFilter == PlaceFilter.favorites
+                    ? 'No favorites yet.\nTap the heart on any place!'
+                    : 'No recently viewed places.',
+          );
+        }
+
+        // Sync the AnimatedList with the new places list
+        _syncAnimatedList(places);
+
+        return RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: vm.refresh,
+          child: AnimatedList(
+            key: _listKey,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+            initialItemCount: _renderedPlaces.length,
+            itemBuilder: (context, index, animation) {
+              if (index >= _renderedPlaces.length) return const SizedBox();
+              final place = _renderedPlaces[index];
+              return _buildAnimatedCard(place, animation, vm);
+            },
+          ),
+        );
+    }
+  }
+
+  Widget _buildAnimatedCard(
+    Place place,
+    Animation<double> animation,
+    HomeViewModel vm,
+  ) {
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0, 0.15),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+      child: FadeTransition(
+        opacity:
+            CurvedAnimation(parent: animation, curve: Curves.easeIn),
+        child: PlaceCardWidget(
+          place: place,
+          onFavoriteTap: () => vm.toggleFavorite(place.id),
+          onTap: () => vm.markRecent(place.id),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNavBar() {
+    return BottomAppBar(
+      color: AppColors.white,
+      elevation: 8,
+      shadowColor: AppColors.shadow,
+      notchMargin: 8,
+      shape: const CircularNotchedRectangle(),
+      child: SizedBox(
+        height: 60,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _NavItem(
+              icon: Icons.home_rounded,
+              label: 'Home',
+              isSelected: _selectedNavIndex == 0,
+              onTap: () => setState(() => _selectedNavIndex = 0),
+            ),
+            _NavItem(
+              icon: Icons.map_outlined,
+              label: 'Map',
+              isSelected: _selectedNavIndex == 1,
+              onTap: () => setState(() => _selectedNavIndex = 1),
+            ),
+            const SizedBox(width: 52), // space for FAB
+            _NavItem(
+              icon: Icons.favorite_border_rounded,
+              label: 'Favorites',
+              isSelected: _selectedNavIndex == 2,
+              onTap: () => setState(() => _selectedNavIndex = 2),
+            ),
+            _NavItem(
+              icon: Icons.person_outline_rounded,
+              label: 'Profile',
+              isSelected: _selectedNavIndex == 3,
+              onTap: () => setState(() => _selectedNavIndex = 3),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFAB() {
+    return FloatingActionButton(
+      onPressed: () {},
+      backgroundColor: AppColors.primary,
+      foregroundColor: AppColors.white,
+      elevation: 4,
+      shape: const CircleBorder(),
+      child: const Icon(Icons.add_rounded, size: 28),
+    );
+  }
+
+  void _showFilterSheet(BuildContext context, HomeViewModel vm) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Filter Places', style: AppTextStyles.headlineMedium),
+            const SizedBox(height: 20),
+            ...PlaceFilter.values.map((filter) {
+              final labels = {
+                PlaceFilter.all: 'All Places',
+                PlaceFilter.favorites: 'Favorites Only',
+                PlaceFilter.recent: 'Recently Viewed',
+              };
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(labels[filter]!, style: AppTextStyles.titleMedium),
+                trailing: vm.activeFilter == filter
+                    ? const Icon(Icons.check_rounded, color: AppColors.primary)
+                    : null,
+                onTap: () {
+                  vm.setFilter(filter);
+                  Navigator.pop(context);
+                },
+              );
+            }),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedOpacity(
+              opacity: 1.0,
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                icon,
+                color:
+                    isSelected ? AppColors.primary : AppColors.textHint,
+                size: 24,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: isSelected ? AppColors.primary : AppColors.textHint,
+                fontWeight:
+                    isSelected ? FontWeight.w600 : FontWeight.w400,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
