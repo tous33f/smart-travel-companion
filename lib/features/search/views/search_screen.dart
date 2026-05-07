@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../data/models/place_model.dart';
@@ -38,14 +39,14 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: context.colors.cardBg,
       appBar: _buildSearchAppBar(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Divider(height: 1, thickness: 1, color: AppColors.divider),
+          Divider(height: 1, thickness: 1, color: context.colors.divider),
           _FiltersSection(),
-          const Divider(height: 1, thickness: 1, color: AppColors.divider),
+          Divider(height: 1, thickness: 1, color: context.colors.divider),
           Expanded(child: _buildResults()),
         ],
       ),
@@ -56,27 +57,27 @@ class _SearchScreenState extends State<SearchScreen> {
 
   PreferredSizeWidget _buildSearchAppBar() {
     return AppBar(
-      backgroundColor: AppColors.white,
       elevation: 0,
       titleSpacing: 0,
       automaticallyImplyLeading: false,
       title: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back_rounded,
-                color: AppColors.textPrimary, size: 22),
+            icon: Icon(Icons.arrow_back_rounded,
+                color: context.colors.textPrimary, size: 22),
             onPressed: () => Navigator.of(context).pop(),
           ),
           Expanded(
             child: TextField(
               controller: _controller,
               focusNode: _focusNode,
-              style: AppTextStyles.titleMedium,
+              style: AppTextStyles.titleMedium.copyWith(
+                  color: context.colors.textPrimary),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: 'Search places...',
                 hintStyle:
-                    AppTextStyles.bodyMedium.copyWith(color: AppColors.textHint),
+                    AppTextStyles.bodyMedium.copyWith(color: context.colors.textHint),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -91,8 +92,8 @@ class _SearchScreenState extends State<SearchScreen> {
               opacity: value.text.isNotEmpty ? 1.0 : 0.0,
               duration: const Duration(milliseconds: 180),
               child: IconButton(
-                icon: const Icon(Icons.close_rounded,
-                    color: AppColors.textHint, size: 20),
+                icon: Icon(Icons.close_rounded,
+                    color: context.colors.textHint, size: 20),
                 onPressed: () {
                   _controller.clear();
                   context.read<SearchViewModel>().setQuery('');
@@ -156,6 +157,7 @@ class _FiltersSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Consumer<SearchViewModel>(
       builder: (context, vm, _) {
         return Padding(
@@ -167,7 +169,11 @@ class _FiltersSection extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Filters', style: AppTextStyles.headlineMedium),
+                  Text(
+                    'Filters',
+                    style: AppTextStyles.headlineMedium
+                        .copyWith(color: colors.textPrimary),
+                  ),
                   GestureDetector(
                     onTap: vm.clearAll,
                     child: Text(
@@ -183,7 +189,11 @@ class _FiltersSection extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Sort By
-              Text('Sort By', style: AppTextStyles.titleMedium),
+              Text(
+                'Sort By',
+                style:
+                    AppTextStyles.titleMedium.copyWith(color: colors.textPrimary),
+              ),
               const SizedBox(height: 8),
               _StyledDropdown<SortBy>(
                 value: vm.draftSortBy,
@@ -208,7 +218,11 @@ class _FiltersSection extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Show toggle
-              Text('Show', style: AppTextStyles.titleMedium),
+              Text(
+                'Show',
+                style:
+                    AppTextStyles.titleMedium.copyWith(color: colors.textPrimary),
+              ),
               const SizedBox(height: 8),
               _PillToggle(
                 favoritesOnly: vm.draftFavoritesOnly,
@@ -217,12 +231,17 @@ class _FiltersSection extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Region
-              Text('Region', style: AppTextStyles.titleMedium),
+              Text(
+                'Region',
+                style:
+                    AppTextStyles.titleMedium.copyWith(color: colors.textPrimary),
+              ),
               const SizedBox(height: 8),
               _StyledDropdown<String>(
                 value: vm.draftRegion,
                 items: [
-                  const DropdownMenuItem(value: '', child: Text('All Regions')),
+                  const DropdownMenuItem(
+                      value: '', child: Text('All Regions')),
                   ...vm.regions.map(
                     (r) => DropdownMenuItem(value: r, child: Text(r)),
                   ),
@@ -286,19 +305,22 @@ class _StyledDropdown<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.colors.cardBg,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<T>(
           value: value,
           isExpanded: true,
-          icon: const Icon(
+          dropdownColor: context.colors.cardBg,
+          icon: Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: AppColors.textSecondary,
+            color: context.colors.textSecondary,
           ),
-          style: AppTextStyles.titleMedium,
+          style: AppTextStyles.titleMedium.copyWith(
+            color: context.colors.textPrimary,
+          ),
           items: items,
           onChanged: onChanged,
         ),
@@ -356,10 +378,10 @@ class _PillButton extends StatelessWidget {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.white,
+          color: isSelected ? AppColors.primary : context.colors.cardBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.divider,
+            color: isSelected ? AppColors.primary : context.colors.divider,
           ),
         ),
         child: Text(
@@ -407,14 +429,14 @@ class _SearchResultTile extends StatelessWidget {
                   placeholder: (_, __) => Container(
                     width: 72,
                     height: 72,
-                    color: AppColors.chipUnselectedBg,
+                    color: context.colors.chipUnselectedBg,
                   ),
                   errorWidget: (_, __, ___) => Container(
                     width: 72,
                     height: 72,
-                    color: AppColors.chipUnselectedBg,
-                    child: const Icon(Icons.image_not_supported_outlined,
-                        color: AppColors.textHint, size: 28),
+                    color: context.colors.chipUnselectedBg,
+                    child: Icon(Icons.image_not_supported_outlined,
+                        color: context.colors.textHint, size: 28),
                   ),
                 ),
               ),
@@ -428,14 +450,18 @@ class _SearchResultTile extends StatelessWidget {
                 children: [
                   Text(
                     place.name,
-                    style: AppTextStyles.titleLarge,
+                    style: AppTextStyles.titleLarge.copyWith(
+                      color: context.colors.textPrimary,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 3),
                   Text(
                     place.country,
-                    style: AppTextStyles.bodySmall,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: context.colors.textHint,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -460,7 +486,7 @@ class _SearchResultTile extends StatelessWidget {
                         : Icons.favorite_border_rounded,
                     key: ValueKey(place.isFavorite),
                     color:
-                        place.isFavorite ? AppColors.coral : AppColors.textHint,
+                        place.isFavorite ? AppColors.coral : context.colors.textHint,
                     size: 22,
                   ),
                 ),
@@ -491,16 +517,18 @@ class _EmptyResults extends StatelessWidget {
             const Icon(
               Icons.search_off_rounded,
               size: 64,
-              color: AppColors.textHint,
+              color: AppColors.primary,
             ),
             const SizedBox(height: 16),
-            Text(
-              query.isNotEmpty
-                  ? 'No results for "$query"'
-                  : 'No places match the current filters.',
-              style: AppTextStyles.titleMedium
-                  .copyWith(color: AppColors.textSecondary),
-              textAlign: TextAlign.center,
+            Builder(
+              builder: (context) => Text(
+                query.isNotEmpty
+                    ? 'No results for "$query"'
+                    : 'No places match the current filters.',
+                style: AppTextStyles.titleMedium
+                    .copyWith(color: context.colors.textSecondary),
+                textAlign: TextAlign.center,
+              ),
             ),
           ],
         ),

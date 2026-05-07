@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_color_scheme.dart';
 
 class PlacesShimmer extends StatelessWidget {
   const PlacesShimmer({super.key});
@@ -49,20 +49,20 @@ class _ShimmerCardState extends State<_ShimmerCard>
       animation: _animation,
       builder: (context, _) {
         final shimmerColor = Color.lerp(
-          AppColors.chipUnselectedBg,
-          AppColors.divider,
+          context.colors.shimmerBase,
+          context.colors.shimmerHighlight,
           _animation.value,
         )!;
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: context.colors.cardBg,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: AppColors.shadow,
+                color: context.colors.shadow,
                 blurRadius: 12,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
           ),

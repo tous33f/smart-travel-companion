@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../data/models/place_model.dart';
@@ -37,7 +38,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppColors.white,
+      backgroundColor: context.colors.cardBg,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -51,9 +52,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               children: [
                 _CircleButton(
                   onTap: () => Navigator.of(context).pop(),
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_back_rounded,
-                    color: AppColors.textPrimary,
+                    color: context.colors.textPrimary,
                     size: 22,
                   ),
                 ),
@@ -89,12 +90,12 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                 imageUrl: widget.place.imageUrl,
                 fit: BoxFit.cover,
                 placeholder: (_, __) =>
-                    Container(color: AppColors.chipUnselectedBg),
+                    Container(color: context.colors.chipUnselectedBg),
                 errorWidget: (_, __, ___) => Container(
-                  color: AppColors.chipUnselectedBg,
-                  child: const Icon(
+                  color: context.colors.chipUnselectedBg,
+                  child: Icon(
                     Icons.image_not_supported_outlined,
-                    color: AppColors.textHint,
+                    color: context.colors.textHint,
                     size: 48,
                   ),
                 ),
@@ -137,13 +138,13 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                     minHeight:
                         MediaQuery.of(context).size.height - imageHeight + overlap,
                   ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.white,
+                  decoration: BoxDecoration(
+                    color: context.colors.cardBg,
                     borderRadius:
                         BorderRadius.vertical(top: Radius.circular(24)),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.shadow,
+                        color: context.colors.shadow,
                         blurRadius: 20,
                         offset: Offset(0, -4),
                       ),
@@ -169,7 +170,10 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
           // Place name
           Text(
             widget.place.name,
-            style: AppTextStyles.headlineLarge.copyWith(fontSize: 26),
+            style: AppTextStyles.headlineLarge.copyWith(
+              fontSize: 26,
+              color: context.colors.textPrimary,
+            ),
           ),
           const SizedBox(height: 6),
 
@@ -186,6 +190,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                 widget.place.country,
                 style: AppTextStyles.bodyMedium.copyWith(
                   fontWeight: FontWeight.w500,
+                  color: context.colors.textSecondary,
                 ),
               ),
             ],
@@ -196,7 +201,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
             const SizedBox(height: 14),
             Text(
               widget.place.description,
-              style: AppTextStyles.bodyMedium,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: context.colors.textSecondary,
+              ),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
@@ -222,9 +229,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.lightBg,
+        color: context.colors.background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,7 +240,12 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Current Weather', style: AppTextStyles.titleMedium),
+              Text(
+                'Current Weather',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: context.colors.textPrimary,
+                ),
+              ),
               _LiveBadge(),
             ],
           ),
@@ -284,9 +296,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
   Widget _buildAboutSection() {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.lightBg,
+        color: context.colors.background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: context.colors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,14 +314,19 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('About the place', style: AppTextStyles.titleMedium),
+                  Text(
+                    'About the place',
+                    style: AppTextStyles.titleMedium.copyWith(
+                      color: context.colors.textPrimary,
+                    ),
+                  ),
                   AnimatedRotation(
                     turns: _aboutExpanded ? 0.5 : 0.0,
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.easeInOut,
-                    child: const Icon(
+                    child: Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.textSecondary,
+                      color: context.colors.textSecondary,
                     ),
                   ),
                 ],
@@ -326,7 +343,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: Text(
                       widget.place.description,
-                      style: AppTextStyles.bodyMedium,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: context.colors.textSecondary,
+                      ),
                     ),
                   )
                 : const SizedBox(width: double.infinity, height: 0),
@@ -480,13 +499,13 @@ class _WeatherShimmerState extends State<_WeatherShimmer>
   Widget _box(double width, double height) {
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) => Container(
+      builder: (context, __) => Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
           color: Color.lerp(
-            const Color(0xFFE2E8F0),
-            const Color(0xFFF8FAFC),
+            context.colors.shimmerBase,
+            context.colors.shimmerHighlight,
             _anim.value,
           ),
           borderRadius: BorderRadius.circular(8),
@@ -565,7 +584,12 @@ class _WeatherDataWidget extends StatelessWidget {
         const SizedBox(height: 4),
 
         // Condition label
-        Text(data.condition, style: AppTextStyles.bodyMedium),
+        Text(
+          data.condition,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
 
         const SizedBox(height: 18),
 
@@ -579,10 +603,10 @@ class _WeatherDataWidget extends StatelessWidget {
                   value: '${data.windSpeed.round()} km/h',
                 ),
               ),
-              const VerticalDivider(
+              VerticalDivider(
                 width: 1,
                 thickness: 1,
-                color: AppColors.divider,
+                color: context.colors.divider,
               ),
               Expanded(
                 child: _WeatherStat(
@@ -590,10 +614,10 @@ class _WeatherDataWidget extends StatelessWidget {
                   value: '${data.humidity}%',
                 ),
               ),
-              const VerticalDivider(
+              VerticalDivider(
                 width: 1,
                 thickness: 1,
-                color: AppColors.divider,
+                color: context.colors.divider,
               ),
               Expanded(
                 child: _WeatherStat(
@@ -619,9 +643,19 @@ class _WeatherStat extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Text(value, style: AppTextStyles.titleMedium),
+        Text(
+          value,
+          style: AppTextStyles.titleMedium.copyWith(
+            color: context.colors.textPrimary,
+          ),
+        ),
         const SizedBox(height: 2),
-        Text(label, style: AppTextStyles.bodySmall),
+        Text(
+          label,
+          style: AppTextStyles.bodySmall.copyWith(
+            color: context.colors.textHint,
+          ),
+        ),
       ],
     );
   }
@@ -641,7 +675,9 @@ class _WeatherError extends StatelessWidget {
       children: [
         Text(
           'Unable to load weather.',
-          style: AppTextStyles.bodyMedium,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: context.colors.textSecondary,
+          ),
         ),
         TextButton(
           onPressed: onRetry,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../data/models/place_model.dart';
@@ -9,6 +10,7 @@ import '../widgets/filter_chips_widget.dart';
 import '../widgets/place_card_widget.dart';
 import '../widgets/shimmer_card_widget.dart';
 import '../widgets/empty_state_widget.dart';
+import '../widgets/app_drawer.dart';
 import '../../detail/views/place_detail_screen.dart';
 import '../../detail/viewmodels/place_detail_viewmodel.dart';
 import '../../search/views/search_screen.dart';
@@ -84,9 +86,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.lightBg,
-      appBar: _buildAppBar(),
+      backgroundColor: colors.background,
+      drawer: const AppDrawer(),
+      appBar: _buildAppBar(context),
       body: Consumer<HomeViewModel>(
         builder: (context, vm, _) {
           return Column(
@@ -128,20 +132,26 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  PreferredSizeWidget _buildAppBar() {
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    final colors = context.colors;
     return AppBar(
-      backgroundColor: AppColors.lightBg,
+      backgroundColor: colors.background,
       toolbarHeight: 60,
       leadingWidth: 56,
-      leading: IconButton(
-        icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
-        onPressed: () {},
+      leading: Builder(
+        builder: (ctx) => IconButton(
+          icon: Icon(Icons.menu_rounded, color: colors.textPrimary),
+          onPressed: () => Scaffold.of(ctx).openDrawer(),
+        ),
       ),
-      title: Text('Explore Places', style: AppTextStyles.headlineLarge),
+      title: Text(
+        'Explore Places',
+        style: AppTextStyles.headlineLarge.copyWith(color: colors.textPrimary),
+      ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.notifications_none_rounded,
-              color: AppColors.textPrimary, size: 26),
+          icon: Icon(Icons.notifications_none_rounded,
+              color: colors.textPrimary, size: 26),
           onPressed: () {},
         ),
         const SizedBox(width: 6),
@@ -255,45 +265,51 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildBottomNavBar() {
-    return BottomAppBar(
-      color: AppColors.white,
-      elevation: 8,
-      shadowColor: AppColors.shadow,
-      notchMargin: 8,
-      shape: const CircularNotchedRectangle(),
-      child: SizedBox(
-        height: 60,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _NavItem(
-              icon: Icons.home_rounded,
-              label: 'Home',
-              isSelected: _selectedNavIndex == 0,
-              onTap: () => setState(() => _selectedNavIndex = 0),
+    return Builder(
+      builder: (context) {
+        final colors = context.colors;
+        return BottomAppBar(
+          color: colors.bottomBarBg,
+          elevation: 8,
+          shadowColor: colors.shadow,
+          surfaceTintColor: Colors.transparent,
+          notchMargin: 8,
+          shape: const CircularNotchedRectangle(),
+          child: SizedBox(
+            height: 60,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _NavItem(
+                  icon: Icons.home_rounded,
+                  label: 'Home',
+                  isSelected: _selectedNavIndex == 0,
+                  onTap: () => setState(() => _selectedNavIndex = 0),
+                ),
+                _NavItem(
+                  icon: Icons.map_outlined,
+                  label: 'Map',
+                  isSelected: _selectedNavIndex == 1,
+                  onTap: () => setState(() => _selectedNavIndex = 1),
+                ),
+                const SizedBox(width: 52),
+                _NavItem(
+                  icon: Icons.favorite_border_rounded,
+                  label: 'Favorites',
+                  isSelected: _selectedNavIndex == 2,
+                  onTap: () => _openFavorites(context),
+                ),
+                _NavItem(
+                  icon: Icons.person_outline_rounded,
+                  label: 'Profile',
+                  isSelected: _selectedNavIndex == 3,
+                  onTap: () => setState(() => _selectedNavIndex = 3),
+                ),
+              ],
             ),
-            _NavItem(
-              icon: Icons.map_outlined,
-              label: 'Map',
-              isSelected: _selectedNavIndex == 1,
-              onTap: () => setState(() => _selectedNavIndex = 1),
-            ),
-            const SizedBox(width: 52), // space for FAB
-            _NavItem(
-              icon: Icons.favorite_border_rounded,
-              label: 'Favorites',
-              isSelected: _selectedNavIndex == 2,
-              onTap: () => _openFavorites(context),
-            ),
-            _NavItem(
-              icon: Icons.person_outline_rounded,
-              label: 'Profile',
-              isSelected: _selectedNavIndex == 3,
-              onTap: () => setState(() => _selectedNavIndex = 3),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -309,8 +325,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showFilterSheet(BuildContext context, HomeViewModel vm) {
+    final colors = context.colors;
     showModalBottomSheet(
       context: context,
+      backgroundColor: colors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -320,7 +338,10 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Filter Places', style: AppTextStyles.headlineMedium),
+            Text(
+              'Filter Places',
+              style: AppTextStyles.headlineMedium.copyWith(color: colors.textPrimary),
+            ),
             const SizedBox(height: 20),
             ...PlaceFilter.values.map((filter) {
               final labels = {
@@ -330,7 +351,10 @@ class _HomeScreenState extends State<HomeScreen> {
               };
               return ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(labels[filter]!, style: AppTextStyles.titleMedium),
+                title: Text(
+                  labels[filter]!,
+                  style: AppTextStyles.titleMedium.copyWith(color: colors.textPrimary),
+                ),
                 trailing: vm.activeFilter == filter
                     ? const Icon(Icons.check_rounded, color: AppColors.primary)
                     : null,
@@ -363,32 +387,26 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedOpacity(
-              opacity: 1.0,
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                icon,
-                color:
-                    isSelected ? AppColors.primary : AppColors.textHint,
-                size: 24,
-              ),
+            Icon(
+              icon,
+              color: isSelected ? AppColors.primary : colors.textHint,
+              size: 24,
             ),
             const SizedBox(height: 3),
             Text(
               label,
               style: AppTextStyles.bodySmall.copyWith(
-                color: isSelected ? AppColors.primary : AppColors.textHint,
-                fontWeight:
-                    isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected ? AppColors.primary : colors.textHint,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                 fontSize: 11,
               ),
             ),

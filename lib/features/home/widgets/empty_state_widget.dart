@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 
@@ -21,13 +22,13 @@ class PlacesEmptyState extends StatelessWidget {
                   ? Icons.wifi_off_rounded
                   : Icons.explore_off_rounded,
               size: 64,
-              color: AppColors.textHint,
+              color: context.colors.textHint,
             ),
             const SizedBox(height: 16),
             Text(
               message,
               style: AppTextStyles.titleMedium
-                  .copyWith(color: AppColors.textSecondary),
+                  .copyWith(color: context.colors.textSecondary),
               textAlign: TextAlign.center,
             ),
             if (onRetry != null) ...[

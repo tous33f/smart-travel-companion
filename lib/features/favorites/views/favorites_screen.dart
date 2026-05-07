@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../data/models/place_model.dart';
@@ -14,7 +15,7 @@ class FavoritesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBg,
+      backgroundColor: context.colors.background,
       appBar: _buildAppBar(),
       body: Consumer<HomeViewModel>(
         builder: (context, vm, _) {
@@ -44,18 +45,24 @@ class FavoritesScreen extends StatelessWidget {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: AppColors.lightBg,
       elevation: 0,
       toolbarHeight: 60,
       automaticallyImplyLeading: false,
       leadingWidth: 56,
       leading: Builder(
         builder: (context) => IconButton(
-          icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary),
+          icon: Icon(Icons.menu_rounded, color: context.colors.textPrimary),
           onPressed: () {},
         ),
       ),
-      title: Text('My Favorites', style: AppTextStyles.headlineLarge),
+      title: Builder(
+        builder: (context) => Text(
+          'My Favorites',
+          style: AppTextStyles.headlineLarge.copyWith(
+            color: context.colors.textPrimary,
+          ),
+        ),
+      ),
     );
   }
 
@@ -93,7 +100,7 @@ class _FavoriteTile extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: AppColors.white,
+        color: context.colors.cardBg,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: onTap,
@@ -120,10 +127,10 @@ class _FavoriteTile extends StatelessWidget {
                       errorWidget: (_, __, ___) => Container(
                         width: 80,
                         height: 80,
-                        color: AppColors.chipUnselectedBg,
-                        child: const Icon(
+                        color: context.colors.chipUnselectedBg,
+                        child: Icon(
                           Icons.image_not_supported_outlined,
-                          color: AppColors.textHint,
+                          color: context.colors.textHint,
                           size: 28,
                         ),
                       ),
@@ -247,9 +254,10 @@ class _BottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BottomAppBar(
-      color: AppColors.white,
+      color: context.colors.bottomBarBg,
       elevation: 8,
-      shadowColor: AppColors.shadow,
+      shadowColor: context.colors.shadow,
+      surfaceTintColor: Colors.transparent,
       child: SizedBox(
         height: 60,
         child: Row(
@@ -309,15 +317,17 @@ class _NavItem extends StatelessWidget {
         children: [
           Icon(
             icon,
-            color: isSelected ? AppColors.primary : AppColors.textHint,
+            color: isSelected ? AppColors.primary : context.colors.textHint,
             size: 24,
           ),
           const SizedBox(height: 3),
           Text(
             label,
             style: AppTextStyles.bodySmall.copyWith(
-              color: isSelected ? AppColors.primary : AppColors.textHint,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              color:
+                  isSelected ? AppColors.primary : context.colors.textHint,
+              fontWeight:
+                  isSelected ? FontWeight.w600 : FontWeight.w400,
               fontSize: 11,
             ),
           ),

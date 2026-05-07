@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 
@@ -61,10 +62,10 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
               decoration: InputDecoration(
                 hintText: 'Search places...',
                 hintStyle: AppTextStyles.bodyMedium
-                    .copyWith(color: AppColors.textHint),
-                prefixIcon: const Icon(
+                    .copyWith(color: context.colors.textHint),
+                prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: AppColors.textHint,
+                  color: context.colors.textHint,
                   size: 20,
                 ),
                 suffixIcon: !isNavMode
@@ -72,8 +73,8 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
                         opacity: _hasText ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 200),
                         child: IconButton(
-                          icon: const Icon(Icons.close_rounded,
-                              color: AppColors.textHint, size: 18),
+                          icon: Icon(Icons.close_rounded,
+                              color: context.colors.textHint, size: 18),
                           onPressed: () {
                             _controller.clear();
                             widget.onChanged('');
@@ -93,12 +94,12 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: AppColors.searchBg,
+              color: context.colors.searchBg,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.tune_rounded,
-              color: AppColors.textSecondary,
+              color: context.colors.textSecondary,
               size: 20,
             ),
           ),

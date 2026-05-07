@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../viewmodels/home_viewmodel.dart';
@@ -62,14 +63,18 @@ class _FilterChip extends StatelessWidget {
         curve: Curves.easeInOut,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : AppColors.chipUnselectedBg,
+          color: isSelected
+              ? AppColors.primary
+              : context.colors.chipUnselectedBg,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: isSelected
               ? AppTextStyles.chipSelected
-              : AppTextStyles.chipUnselected,
+              : AppTextStyles.chipUnselected.copyWith(
+                  color: context.colors.chipUnselectedText,
+                ),
         ),
       ),
     );

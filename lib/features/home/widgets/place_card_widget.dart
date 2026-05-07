@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../core/constants/app_color_scheme.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../data/models/place_model.dart';
@@ -64,13 +65,13 @@ class _PlaceCardWidgetState extends State<PlaceCardWidget>
         child: Container(
           margin: const EdgeInsets.only(bottom: 16),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
+            color: context.colors.cardBg,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: AppColors.shadow,
+                color: context.colors.shadow,
                 blurRadius: 12,
-                offset: Offset(0, 4),
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -91,7 +92,7 @@ class _PlaceCardWidgetState extends State<PlaceCardWidget>
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       height: 180,
-                      color: AppColors.chipUnselectedBg,
+                      color: context.colors.chipUnselectedBg,
                       child: const Center(
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
@@ -101,9 +102,9 @@ class _PlaceCardWidgetState extends State<PlaceCardWidget>
                     ),
                     errorWidget: (context, url, error) => Container(
                       height: 180,
-                      color: AppColors.chipUnselectedBg,
-                      child: const Icon(Icons.image_not_supported_outlined,
-                          color: AppColors.textHint, size: 40),
+                      color: context.colors.chipUnselectedBg,
+                      child: Icon(Icons.image_not_supported_outlined,
+                          color: context.colors.textHint, size: 40),
                     ),
                   ),
                 ),
@@ -119,14 +120,18 @@ class _PlaceCardWidgetState extends State<PlaceCardWidget>
                         children: [
                           Text(
                             widget.place.name,
-                            style: AppTextStyles.titleLarge,
+                            style: AppTextStyles.titleLarge.copyWith(
+                              color: context.colors.textPrimary,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: 2),
                           Text(
                             widget.place.country,
-                            style: AppTextStyles.bodyMedium,
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: context.colors.textSecondary,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -171,7 +176,7 @@ class _FavoriteButton extends StatelessWidget {
           child: Icon(
             isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
             key: ValueKey(isFavorite),
-            color: isFavorite ? AppColors.coral : AppColors.textHint,
+            color: isFavorite ? AppColors.coral : context.colors.textHint,
             size: 24,
           ),
         ),
