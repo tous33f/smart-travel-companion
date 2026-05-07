@@ -6,10 +6,16 @@ class HomeSearchBar extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback onFilterTap;
 
+  /// When provided the bar becomes a read-only tap target that calls [onTap]
+  /// instead of opening the keyboard (used on the home screen to push the
+  /// dedicated search screen).
+  final VoidCallback? onTap;
+
   const HomeSearchBar({
     super.key,
     required this.onChanged,
     required this.onFilterTap,
+    this.onTap,
   });
 
   @override
@@ -40,32 +46,41 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    final isNavMode = widget.onTap != null;
+
     return Row(
       children: [
         Expanded(
-          child: TextField(
-            controller: _controller,
-            style: AppTextStyles.titleMedium,
-            decoration: InputDecoration(
-              hintText: 'Search places...',
-              hintStyle: AppTextStyles.bodyMedium
-                  .copyWith(color: AppColors.textHint),
-              prefixIcon: const Icon(
-                Icons.search_rounded,
-                color: AppColors.textHint,
-                size: 20,
-              ),
-              suffixIcon: AnimatedOpacity(
-                opacity: _hasText ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 200),
-                child: IconButton(
-                  icon: const Icon(Icons.close_rounded,
-                      color: AppColors.textHint, size: 18),
-                  onPressed: () {
-                    _controller.clear();
-                    widget.onChanged('');
-                  },
+          child: GestureDetector(
+            onTap: isNavMode ? widget.onTap : null,
+            child: TextField(
+              controller: _controller,
+              readOnly: isNavMode,
+              onTap: isNavMode ? widget.onTap : null,
+              style: AppTextStyles.titleMedium,
+              decoration: InputDecoration(
+                hintText: 'Search places...',
+                hintStyle: AppTextStyles.bodyMedium
+                    .copyWith(color: AppColors.textHint),
+                prefixIcon: const Icon(
+                  Icons.search_rounded,
+                  color: AppColors.textHint,
+                  size: 20,
                 ),
+                suffixIcon: !isNavMode
+                    ? AnimatedOpacity(
+                        opacity: _hasText ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: IconButton(
+                          icon: const Icon(Icons.close_rounded,
+                              color: AppColors.textHint, size: 18),
+                          onPressed: () {
+                            _controller.clear();
+                            widget.onChanged('');
+                          },
+                        ),
+                      )
+                    : null,
               ),
             ),
           ),

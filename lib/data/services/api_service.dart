@@ -3,85 +3,68 @@ import 'package:http/http.dart' as http;
 import '../models/place_model.dart';
 
 class ApiService {
-  static const String _baseUrl = 'https://api.teleport.org/api';
-  static const int _fetchLimit = 14;
+  static const String _wikiBase =
+      'https://en.wikipedia.org/api/rest_v1/page/summary';
+
+  // Curated list of popular travel destinations with their countries.
+  static const List<Map<String, String>> _destinations = [
+    {'name': 'Amsterdam', 'country': 'Netherlands'},
+    {'name': 'Bangkok', 'country': 'Thailand'},
+    {'name': 'Barcelona', 'country': 'Spain'},
+    {'name': 'Dubai', 'country': 'United Arab Emirates'},
+    {'name': 'Istanbul', 'country': 'Turkey'},
+    {'name': 'London', 'country': 'United Kingdom'},
+    {'name': 'New York City', 'country': 'United States'},
+    {'name': 'Paris', 'country': 'France'},
+    {'name': 'Prague', 'country': 'Czech Republic'},
+    {'name': 'Rome', 'country': 'Italy'},
+    {'name': 'Singapore', 'country': 'Singapore'},
+    {'name': 'Sydney', 'country': 'Australia'},
+    {'name': 'Tokyo', 'country': 'Japan'},
+    {'name': 'Vienna', 'country': 'Austria'},
+  ];
 
   Future<List<Place>> fetchPlaces() async {
-    final listResponse = await http
-        .get(Uri.parse('$_baseUrl/urban_areas/'))
-        .timeout(const Duration(seconds: 15));
-
-    if (listResponse.statusCode != 200) {
-      throw Exception('Failed to fetch places: ${listResponse.statusCode}');
-    }
-
-    final listData = jsonDecode(listResponse.body) as Map<String, dynamic>;
-    final items =
-        (listData['_links']['ua:item'] as List).take(_fetchLimit).toList();
-
     final results = await Future.wait(
-      items.map((item) => _fetchPlaceDetail(
-            slug: _extractSlug(item['href'] as String),
-            name: item['name'] as String,
-          )),
+      _destinations.map(
+        (d) => _fetchPlaceDetail(name: d['name']!, country: d['country']!),
+      ),
     );
-
     return results.whereType<Place>().toList();
   }
 
   Future<Place?> _fetchPlaceDetail({
-    required String slug,
     required String name,
+    required String country,
   }) async {
     try {
-      final responses = await Future.wait([
-        http
-            .get(Uri.parse('$_baseUrl/urban_areas/slug:$slug/images/'))
-            .timeout(const Duration(seconds: 12)),
-        http
-            .get(Uri.parse('$_baseUrl/urban_areas/slug:$slug/'))
-            .timeout(const Duration(seconds: 12)),
-      ]);
+      final slug = name.replaceAll(' ', '_');
+      final response = await http
+          .get(
+            Uri.parse('$_wikiBase/$slug'),
+            headers: {'Accept': 'application/json'},
+          )
+          .timeout(const Duration(seconds: 12));
 
-      String imageUrl = '';
-      String country = '';
+      if (response.statusCode != 200) return null;
 
-      if (responses[0].statusCode == 200) {
-        final imageData =
-            jsonDecode(responses[0].body) as Map<String, dynamic>;
-        final photos = imageData['photos'] as List?;
-        if (photos != null && photos.isNotEmpty) {
-          final image = photos[0]['image'] as Map<String, dynamic>;
-          imageUrl = (image['web'] ?? image['mobile'] ?? '') as String;
-        }
-      }
-
-      if (responses[1].statusCode == 200) {
-        final detailData =
-            jsonDecode(responses[1].body) as Map<String, dynamic>;
-        final countries =
-            (detailData['_links'] as Map<String, dynamic>)['ua:countries']
-                as List?;
-        if (countries != null && countries.isNotEmpty) {
-          country = (countries[0]['name'] ?? '') as String;
-        }
-      }
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final thumbnail = data['thumbnail'] as Map<String, dynamic>?;
+      final imageUrl = thumbnail?['source'] as String? ?? '';
 
       if (imageUrl.isEmpty) return null;
 
+      final description = (data['extract'] as String? ?? '').trim();
+
       return Place.fromTeleport(
-        slug: slug,
+        slug: slug.toLowerCase(),
         name: name,
         country: country,
         imageUrl: imageUrl,
+        description: description,
       );
     } catch (_) {
       return null;
     }
-  }
-
-  String _extractSlug(String href) {
-    final match = RegExp(r'slug:([^/]+)').firstMatch(href);
-    return match?.group(1) ?? '';
   }
 }

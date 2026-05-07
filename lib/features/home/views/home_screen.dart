@@ -9,6 +9,11 @@ import '../widgets/filter_chips_widget.dart';
 import '../widgets/place_card_widget.dart';
 import '../widgets/shimmer_card_widget.dart';
 import '../widgets/empty_state_widget.dart';
+import '../../detail/views/place_detail_screen.dart';
+import '../../detail/viewmodels/place_detail_viewmodel.dart';
+import '../../search/views/search_screen.dart';
+import '../../search/viewmodels/search_viewmodel.dart';
+import '../../favorites/views/favorites_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -93,6 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: HomeSearchBar(
                   onChanged: vm.onSearchChanged,
                   onFilterTap: () => _showFilterSheet(context, vm),
+                  onTap: () => _openSearchScreen(context, vm),
                 ),
               ),
               // Filter chips
@@ -100,7 +106,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 child: FilterChipsRow(
                   activeFilter: vm.activeFilter,
-                  onFilterSelected: vm.setFilter,
+                  onFilterSelected: (filter) {
+                    if (filter == PlaceFilter.favorites) {
+                      _openFavorites(context);
+                    } else {
+                      vm.setFilter(filter);
+                    }
+                  },
                 ),
               ),
               // Content area
@@ -201,7 +213,42 @@ class _HomeScreenState extends State<HomeScreen> {
         child: PlaceCardWidget(
           place: place,
           onFavoriteTap: () => vm.toggleFavorite(place.id),
-          onTap: () => vm.markRecent(place.id),
+          onTap: () {
+            vm.markRecent(place.id);
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChangeNotifierProvider(
+                  create: (_) => PlaceDetailViewModel(
+                    initialIsFavorite: place.isFavorite,
+                    onFavoriteTap: () => vm.toggleFavorite(place.id),
+                  ),
+                  child: PlaceDetailScreen(place: place),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openFavorites(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const FavoritesScreen(),
+      ),
+    );
+  }
+
+  void _openSearchScreen(BuildContext context, HomeViewModel vm) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider(
+          create: (_) => SearchViewModel(
+            allPlaces: vm.allPlaces,
+            onFavoriteTap: vm.toggleFavorite,
+          ),
+          child: const SearchScreen(),
         ),
       ),
     );
@@ -236,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: Icons.favorite_border_rounded,
               label: 'Favorites',
               isSelected: _selectedNavIndex == 2,
-              onTap: () => setState(() => _selectedNavIndex = 2),
+              onTap: () => _openFavorites(context),
             ),
             _NavItem(
               icon: Icons.person_outline_rounded,

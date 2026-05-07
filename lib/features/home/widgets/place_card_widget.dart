@@ -78,30 +78,33 @@ class _PlaceCardWidgetState extends State<PlaceCardWidget>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // --- Hero Image ---
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
-                ),
-                child: CachedNetworkImage(
-                  imageUrl: widget.place.imageUrl,
-                  height: 180,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
+              Hero(
+                tag: 'place-image-${widget.place.id}',
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(16),
+                  ),
+                  child: CachedNetworkImage(
+                    imageUrl: widget.place.imageUrl,
                     height: 180,
-                    color: AppColors.chipUnselectedBg,
-                    child: const Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.primary,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => Container(
+                      height: 180,
+                      color: AppColors.chipUnselectedBg,
+                      child: const Center(
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
-                  ),
-                  errorWidget: (context, url, error) => Container(
-                    height: 180,
-                    color: AppColors.chipUnselectedBg,
-                    child: const Icon(Icons.image_not_supported_outlined,
-                        color: AppColors.textHint, size: 40),
+                    errorWidget: (context, url, error) => Container(
+                      height: 180,
+                      color: AppColors.chipUnselectedBg,
+                      child: const Icon(Icons.image_not_supported_outlined,
+                          color: AppColors.textHint, size: 40),
+                    ),
                   ),
                 ),
               ),

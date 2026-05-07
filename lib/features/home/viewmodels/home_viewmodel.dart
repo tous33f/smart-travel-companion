@@ -27,6 +27,9 @@ class HomeViewModel extends ChangeNotifier {
   String get errorMessage => _errorMessage;
   PlaceFilter get activeFilter => _activeFilter;
   String get searchQuery => _searchQuery;
+  List<Place> get allPlaces => List.unmodifiable(_allPlaces);
+  List<Place> get favoritePlaces =>
+      _allPlaces.where((p) => p.isFavorite).toList();
 
   List<Place> get visiblePlaces {
     List<Place> base;
